@@ -124,25 +124,22 @@ class FlowerShop:
         assumed to take half the natural time.
         """
         total = 0
-        for bouquet_name in plan:
-            qty = plan[bouquet_name]
+        for bouquet_name, qty in plan.items():
             bouquet = self.bouquets[bouquet_name]
 
-            # check if any florist has this speciality
-            has_specialist = False
-            for florist in self.florists:
-                if florist.speciality == bouquet_name:
-                    has_specialist = True
-                    break
-
-            if has_specialist:
-                minutes_per = int(round(bouquet.prep_minutes / 2.0))
+            if self.florists:
+                # use the fastest florist for this bouquet
+                minutes_per = min(
+                    florist.minutes_for_bouquet(bouquet)
+                    for florist in self.florists
+                )
             else:
+                # fallback: no florists (should not normally happen)
                 minutes_per = bouquet.prep_minutes
 
-            total = total + minutes_per * qty
-        return total
+            total += minutes_per * qty
 
+        return total
     def check_plan_feasible(self, plan):
         """Check whether a plan respects stock and labour constraints.
 
