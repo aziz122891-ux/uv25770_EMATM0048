@@ -126,8 +126,18 @@ class FlowerShop:
         total = 0
         for bouquet_name, qty in plan.items():
             bouquet = self.bouquets[bouquet_name]
+            # check if any florist has this speciality
+            has_specialist = False
+            for florist in self.florists:
+                if florist.speciality == bouquet_name:
+                    has_specialist = True
+                    break
 
-            if self.florists:
+            if has_specialist:
+                # specialist: half the natural prep time
+                minutes_per = int(round(bouquet.prep_minutes / 2.0))
+
+            elif self.florists:
                 # use the fastest florist for this bouquet
                 minutes_per = min(
                     florist.minutes_for_bouquet(bouquet)
